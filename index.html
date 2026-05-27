@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>&lt;nys-shanty&gt; — NYSDS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── NYSDS applied tokens (subset, vendored for the demo) ── */
+  :root {
+    --nys-color-theme:        #154973;
+    --nys-color-theme-strong: #0e324f;
+    --nys-color-theme-mid:    #457aa5;
+    --nys-color-theme-weak:   #cddde9;
+    --nys-color-theme-weaker: #eff6fb;
+    --nys-color-theme-faint:  #f7fafd;
+    --nys-color-accent:       #face00;
+    --nys-color-ink:          #1b1b1b;
+    --nys-color-text:         #1b1b1b;
+    --nys-color-text-weak:    #4a4d4f;
+    --nys-color-text-weaker:  #797c7f;
+    --nys-color-text-reverse: #ffffff;
+    --nys-color-surface:      #ffffff;
+    --nys-color-surface-raised:#f6f6f6;
+    --nys-color-focus:        #004dd1;
+    --nys-color-success:      #1e752e;
+    --nys-color-danger:       #b52c2c;
+
+    --nys-radius-md: 8px;
+    --nys-radius-lg: 12px;
+    --nys-radius-xl: 20px;
+
+    --nys-font-display: "IM Fell DW Pica", "Iowan Old Style", Georgia, serif;
+    --nys-font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  /* ── Demo page styling — not part of the component itself ── */
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--nys-font-body);
+    color: var(--nys-color-text);
+    background:
+      radial-gradient(1200px 600px at 20% -10%, #e9f1f7 0%, transparent 60%),
+      radial-gradient(900px 500px at 90% 110%, #fdf3d6 0%, transparent 60%),
+      #f9f8f5;
+    min-height: 100vh;
+    padding: 48px 24px 96px;
+    line-height: 1.55;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    font-family: var(--nys-font-display);
+    font-style: italic;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    color: var(--nys-color-theme);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: var(--nys-font-display);
+    font-size: clamp(40px, 6vw, 64px);
+    font-weight: 400;
+    line-height: 1;
+    margin: 0 0 12px;
+    color: var(--nys-color-theme-strong);
+    letter-spacing: -0.01em;
+  }
+  h1 code {
+    font-family: var(--nys-font-body);
+    font-weight: 600;
+    font-size: 0.55em;
+    background: var(--nys-color-theme-strong);
+    color: var(--nys-color-text-reverse);
+    padding: 6px 14px;
+    border-radius: var(--nys-radius-md);
+    vertical-align: middle;
+    margin-left: 4px;
+    letter-spacing: -0.005em;
+  }
+  .lede {
+    font-size: 18px;
+    color: var(--nys-color-text-weak);
+    max-width: 64ch;
+    margin: 0 0 36px;
+  }
+  .lede em {
+    color: var(--nys-color-theme);
+    font-style: italic;
+    font-family: var(--nys-font-display);
+  }
+
+  details.api {
+    margin-top: 40px;
+    background: var(--nys-color-surface);
+    border: 1px solid var(--nys-color-theme-weak);
+    border-radius: var(--nys-radius-lg);
+    padding: 18px 22px;
+  }
+  details.api > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--nys-color-theme);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  details.api > summary::before {
+    content: "▶";
+    font-size: 10px;
+    transition: transform 0.2s;
+  }
+  details.api[open] > summary::before { transform: rotate(90deg); }
+  details.api pre {
+    margin: 16px 0 0;
+    padding: 16px;
+    background: #0e1b2b;
+    color: #e6edf3;
+    border-radius: var(--nys-radius-md);
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  details.api pre .k { color: #ff7b72; }
+  details.api pre .s { color: #a5d6ff; }
+  details.api pre .c { color: #8b949e; font-style: italic; }
+  details.api pre .t { color: #ffa657; }
+  details.api pre .n { color: #d2a8ff; }
+
+  footer {
+    margin-top: 40px;
+    color: var(--nys-color-text-weaker);
+    font-size: 13px;
+    font-style: italic;
+    font-family: var(--nys-font-display);
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="eyebrow">New York State Design System · ✦ Maritime Edition ✦</div>
+  <h1>The Shanty Component <code>&lt;nys-shanty&gt;</code></h1>
+  <p class="lede">
+    A call-and-response sea shanty player. The lead voice sings, the crew answers,
+    and you — gentle sailor — tap <em>HEAVE</em> on the downbeat to keep the rope moving.
+    Stay in rhythm and the crew's vigor rises; let it lapse and the wind goes slack.
+  </p>
+
+  <!-- ─── The component in use ─── -->
+  <nys-shanty tempo="104"></nys-shanty>
+
+  <details class="api">
+    <summary>Component API</summary>
+<pre><code><span class="c">// nys-shanty.ts — Lit element, abbreviated</span>
+<span class="k">import</span> { LitElement, html, css } <span class="k">from</span> <span class="s">"lit"</span>;
+<span class="k">import</span> { customElement, property } <span class="k">from</span> <span class="s">"lit/decorators.js"</span>;
+
+@customElement(<span class="s">"nys-shanty"</span>)
+<span class="k">export class</span> <span class="t">NysShanty</span> <span class="k">extends</span> LitElement {
+  <span class="c">/** Beats per minute. 60–180. Default 100. */</span>
+  @property({ type: Number }) tempo = <span class="n">100</span>;
+
+  <span class="c">/** Start playback on connect. */</span>
+  @property({ type: Boolean }) autoplay = <span class="k">false</span>;
+
+  <span class="c">/** "state" | "business" | "health" | "environment" | "transportation" — picks the sea color. */</span>
+  @property({ type: String }) theme = <span class="s">"state"</span>;
+
+  <span class="c">/** Override lyrics. JSON: { verses: [{ lead, crew }[]] }. Defaults to the NYSDS Shanty. */</span>
+  @property({ type: Object }) libretto = <span class="k">null</span>;
+
+  <span class="c">// Events</span>
+  <span class="c">// nys-shanty-start   — playback begins</span>
+  <span class="c">// nys-shanty-end     — playback finishes (or stops)</span>
+  <span class="c">// nys-shanty-verse   — new verse begins  { detail: { index, total } }</span>
+  <span class="c">// nys-shanty-heave   — user hauls         { detail: { onBeat, vigor } }</span>
+
+  <span class="c">// Methods</span>
+  play(): <span class="t">void</span>;
+  pause(): <span class="t">void</span>;
+  stop(): <span class="t">void</span>;
+  heave(): <span class="t">void</span>;
+
+  <span class="c">// CSS custom properties</span>
+  <span class="c">// --nys-shanty-sky-color</span>
+  <span class="c">// --nys-shanty-sea-color</span>
+  <span class="c">// --nys-shanty-hull-color</span>
+  <span class="c">// --nys-shanty-sail-color</span>
+}</code></pre>
+  </details>
+
+  <footer>
+    A fanciful demo of the NYS Design System web-component patterns.<br/>
+    Shadow DOM · CSS variables · Form-association ready · Reduced-motion respected · Web Audio synthesis.
+  </footer>
+</main>
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     <nys-shanty> — custom element definition
+     Written as a vanilla customElement for the demo, structured to read like
+     the Lit version. In production this would be a LitElement subclass with
+     decorators and a render() returning html``.
+═══════════════════════════════════════════════════════════════════════════════ -->
+<script>
+(() => {
+  // ─────────────────────────────────────────────────────────────────────────
+  // The libretto — original, written for this component.
+  // Each verse is two call-and-response couplets. The lead has 8 beats per
+  // line; the crew answers with 8 more. A whole verse runs 32 beats.
+  // ─────────────────────────────────────────────────────────────────────────
+  const DEFAULT_LIBRETTO = {
+    title: "The NYSDS Shanty",
+    subtitle: "or, Twenty Million Souls Are Counting",
+    verses: [
+      [
+        { lead: "Oh I built a button at break of day",       crew: "Heave away, haul away!" },
+        { lead: "But the focus ring was hid away,",           crew: "We are bound for Albany-O!" },
+        { lead: "So we shipped a label clear and true,",      crew: "Heave away, haul away!" },
+        { lead: "And the screen-reader sang it through,",     crew: "We are bound for Albany-O!" },
+      ],
+      [
+        { lead: "The product owner cried for red,",           crew: "Heave away, haul away!" },
+        { lead: "But four-point-five we had to tread,",       crew: "We are bound for Albany-O!" },
+        { lead: "So we mixed a hue both bold and bright,",    crew: "Heave away, haul away!" },
+        { lead: "That passed the contrast in the night,",     crew: "We are bound for Albany-O!" },
+      ],
+      [
+        { lead: "The keyboard sailor took the helm,",         crew: "Heave away, haul away!" },
+        { lead: "Through every tab she'd overwhelm,",         crew: "We are bound for Albany-O!" },
+        { lead: "No mouse, no trap, no roving snare,",        crew: "Heave away, haul away!" },
+        { lead: "Just focus rings to bring her there,",       crew: "We are bound for Albany-O!" },
+      ],
+      [
+        { lead: "From Buffalo to Montauk shore,",             crew: "Heave away, haul away!" },
+        { lead: "Twenty million souls — and twenty more,",    crew: "We are bound for Albany-O!" },
+        { lead: "So heave the tokens, haul the bell,",        crew: "Heave away, haul away!" },
+        { lead: "The Empire State is shipping well!",         crew: "We are bound for Albany-O!" },
+      ],
+    ]
+  };
+
+  // D minor melody. Each note: [scale-degree, beats]. Lead and crew get
+  // different melodic phrases so the call/response is audibly distinct.
+  // Scale: D Eb F G A Bb C D (we'll use natural minor)
+  const D_MINOR = { D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, Bb4:466.16, C5:523.25, D5:587.33, A3:220.00, D3:146.83 };
+
+  // Lead phrase — 8 beats, slightly different on a/b lines for interest
+  const LEAD_A = [["A4",1],["A4",1],["G4",1],["F4",1],["G4",1],["A4",2],["F4",1]];
+  const LEAD_B = [["A4",1],["A4",1],["C5",1],["D5",1],["C5",1],["A4",1],["F4",1],["D4",1]];
+  // Crew response — 8 beats, more decisive, ends on tonic
+  const CREW_A = [["F4",1],["A4",1],["G4",1],["F4",1],["E4",1],["D4",2],["A3",1]];
+  const CREW_B = [["F4",1],["G4",1],["A4",1],["G4",1],["F4",1],["E4",1],["D4",2]];
+
+  const LINE_BEATS = 8;
+  const COUPLETS_PER_VERSE = 4; // 4 call-response pairs = 64 beats per verse
+
+  // SVG ship — drawn inline. Hand-drawn-ish, with rope, hull, two masts.
+  const SHIP_SVG = `
+    <g class="ship-group">
+      <!-- ship's wake -->
+      <ellipse class="wake" cx="180" cy="178" rx="120" ry="8" />
+      <!-- hull -->
+      <path class="hull" d="M 90 165 Q 100 195 130 195 L 230 195 Q 260 195 270 165 L 250 158 L 110 158 Z" />
+      <path class="hull-shade" d="M 110 158 L 250 158 L 245 168 L 115 168 Z" />
+      <!-- gunwale rail -->
+      <line class="rail" x1="110" y1="158" x2="250" y2="158" />
+      <!-- aft mast -->
+      <line class="mast" x1="148" y1="160" x2="148" y2="78" />
+      <!-- fore mast -->
+      <line class="mast" x1="212" y1="160" x2="212" y2="62" />
+      <!-- aft sail -->
+      <path class="sail" d="M 148 85 Q 132 110 138 142 L 148 138 Z" />
+      <path class="sail" d="M 148 85 Q 168 108 162 142 L 148 138 Z" />
+      <!-- fore sail (main) -->
+      <path class="sail sail-main" d="M 212 70 Q 188 100 195 150 L 212 145 Z" />
+      <path class="sail sail-main" d="M 212 70 Q 240 100 232 150 L 212 145 Z" />
+      <!-- flag -->
+      <line class="flagpole" x1="212" y1="62" x2="212" y2="54" />
+      <path class="flag" d="M 213 54 L 232 56 L 228 62 L 232 68 L 213 66 Z" />
+      <!-- rope being heaved -->
+      <path class="rope" d="M 130 168 Q 90 175 60 188 Q 35 198 20 220" />
+      <!-- small figure at bow heaving -->
+      <circle class="sailor" cx="252" cy="148" r="4" />
+      <line class="sailor-arm" x1="252" y1="150" x2="262" y2="155" />
+    </g>
+  `;
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // The element
+  // ─────────────────────────────────────────────────────────────────────────
+  class NysShanty extends HTMLElement {
+    static get observedAttributes() { return ["tempo", "autoplay", "theme"]; }
+
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+
+      // State
+      this._tempo = 100;
+      this._theme = "state";
+      this._libretto = DEFAULT_LIBRETTO;
+      this._isPlaying = false;
+      this._verseIdx = 0;
+      this._coupletIdx = 0;
+      this._beatIdx = 0;            // 0..15 within a couplet (0–7 lead, 8–15 crew)
+      this._scheduledUntil = 0;
+      this._scheduleTimer = null;
+      this._rafId = null;
+      this._audioCtx = null;
+      this._masterGain = null;
+      this._wavesNode = null;
+      this._vigor = 0.5;             // 0..1 — crew morale, drives sails
+      this._heaveCount = 0;
+      this._goodHeaves = 0;
+      this._beatFlash = 0;           // visual: pulses on beats 1 & 3 of each line
+      this._heaveBeat = -1;          // last beat where user heaved (for scoring window)
+      this._t0 = 0;                  // audioCtx time of beat 0
+    }
+
+    // ─── lifecycle ─────────────────────────────────────────────────────────
+    connectedCallback() {
+      this._render();
+      this._bindEvents();
+      this._mountAnim();
+
+      if (this.hasAttribute("tempo")) this._tempo = Number(this.getAttribute("tempo")) || 100;
+      if (this.hasAttribute("theme")) this._theme = this.getAttribute("theme");
+      this._applyTheme();
+
+      if (this.hasAttribute("autoplay")) {
+        // Browsers gate autoplay behind user interaction; this will likely
+        // require a click first. We attempt anyway.
+        this.play();
+      }
+    }
+    disconnectedCallback() {
+      this.stop();
+      if (this._rafId) cancelAnimationFrame(this._rafId);
+    }
+    attributeChangedCallback(name, _o, n) {
+      if (name === "tempo")  this._tempo = Number(n) || 100;
+      if (name === "theme")  { this._theme = n; this._applyTheme(); }
+    }
+
+    // ─── public API ────────────────────────────────────────────────────────
+    play() {
+      if (this._isPlaying) return;
+      this._ensureAudio();
+      this._isPlaying = true;
+      this._t0 = this._audioCtx.currentTime + 0.1;
+      this._scheduledUntil = this._t0;
+      this._beatIdx = 0;
+      this._coupletIdx = 0;
+      this._verseIdx = 0;
+      this._heaveCount = 0;
+      this._goodHeaves = 0;
+      this._vigor = 0.5;
+      this._startWaves();
+      this._scheduleLoop();
+      this._setPlayUI(true);
+      this.dispatchEvent(new CustomEvent("nys-shanty-start", { bubbles: true, composed: true }));
+    }
+    pause() {
+      this._isPlaying = false;
+      if (this._scheduleTimer) { clearTimeout(this._scheduleTimer); this._scheduleTimer = null; }
+      this._stopWaves();
+      this._setPlayUI(false);
+    }
+    stop() {
+      this.pause();
+      this.dispatchEvent(new CustomEvent("nys-shanty-end", { bubbles: true, composed: true }));
+    }
+    heave() {
+      if (!this._isPlaying) { this.play(); return; }
+      this._heaveCount++;
+      // Score: is the user within ±150ms of a downbeat?
+      const t = this._audioCtx.currentTime - this._t0;
+      const beatDur = 60 / this._tempo;
+      const nearest = Math.round(t / beatDur);
+      const error = Math.abs(t - nearest * beatDur);
+      const onBeat = error < 0.15 && (nearest % 2 === 0); // hit on every other beat
+      if (onBeat) {
+        this._goodHeaves++;
+        this._vigor = Math.min(1, this._vigor + 0.08);
+      } else {
+        this._vigor = Math.max(0.05, this._vigor - 0.04);
+      }
+      this._playStomp(onBeat);
+      this._pulseHeaveButton(onBeat);
+      this._updateVigorUI();
+      this.dispatchEvent(new CustomEvent("nys-shanty-heave", {
+        bubbles: true, composed: true,
+        detail: { onBeat, vigor: this._vigor }
+      }));
+    }
+
+    // ─── render ────────────────────────────────────────────────────────────
+    _render() {
+      this.shadowRoot.innerHTML = `
+<style>
+  :host {
+    display: block;
+    --nys-shanty-sky-color:  #d9e9f3;
+    --nys-shanty-sky-top:    #b9d4e6;
+    --nys-shanty-sun-color:  #f6d36a;
+    --nys-shanty-sea-color:  #2d617e;
+    --nys-shanty-sea-deep:   #0e324f;
+    --nys-shanty-foam-color: #e8f0f5;
+    --nys-shanty-hull-color: #5a4036;
+    --nys-shanty-hull-shade: #402217;
+    --nys-shanty-sail-color: #f7efd9;
+    --nys-shanty-rope-color: #c3a472;
+    --nys-shanty-flag-color: #b52c2c;
+    --nys-shanty-radius:     20px;
+    font-family: var(--nys-font-body, "Inter", system-ui, sans-serif);
+    color: var(--nys-color-text, #1b1b1b);
+  }
+  .stage {
+    position: relative;
+    border-radius: var(--nys-shanty-radius);
+    overflow: hidden;
+    background: var(--nys-color-surface, #fff);
+    border: 1px solid var(--nys-color-theme-weak, #cddde9);
+    box-shadow: 0 10px 30px -12px rgba(14,50,79,0.25), 0 2px 6px rgba(14,50,79,0.06);
+  }
+
+  /* ── The scene (SVG) ─────────────────────────────────────────────── */
+  .scene { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; }
+  .scene .sky { fill: var(--nys-shanty-sky-top); }
+  .scene .sky-bottom { fill: var(--nys-shanty-sky-color); }
+  .scene .sun { fill: var(--nys-shanty-sun-color); }
+  .scene .sun-halo { fill: var(--nys-shanty-sun-color); opacity: 0.25; }
+  .scene .cloud { fill: #fff; opacity: 0.85; }
+  .scene .sea { fill: var(--nys-shanty-sea-color); }
+  .scene .sea-deep { fill: var(--nys-shanty-sea-deep); }
+  .scene .wave { fill: none; stroke: var(--nys-shanty-foam-color); stroke-width: 1.5; stroke-linecap: round; opacity: 0.7; }
+  .scene .wave-deep { fill: none; stroke: var(--nys-shanty-foam-color); stroke-width: 1; opacity: 0.35; }
+
+  /* Ship */
+  .ship-group { transform-origin: 180px 195px; transition: none; }
+  .scene .hull { fill: var(--nys-shanty-hull-color); }
+  .scene .hull-shade { fill: var(--nys-shanty-hull-shade); }
+  .scene .rail { stroke: var(--nys-shanty-hull-shade); stroke-width: 1.5; }
+  .scene .mast { stroke: var(--nys-shanty-hull-shade); stroke-width: 2.5; stroke-linecap: round; }
+  .scene .sail { fill: var(--nys-shanty-sail-color); stroke: #b5ad95; stroke-width: 0.8; }
+  .scene .sail-main { fill: var(--nys-shanty-sail-color); }
+  .scene .flag { fill: var(--nys-shanty-flag-color); }
+  .scene .flagpole { stroke: var(--nys-shanty-hull-shade); stroke-width: 1.5; }
+  .scene .rope { fill: none; stroke: var(--nys-shanty-rope-color); stroke-width: 1.8; stroke-linecap: round; }
+  .scene .sailor { fill: var(--nys-shanty-hull-shade); }
+  .scene .sailor-arm { stroke: var(--nys-shanty-hull-shade); stroke-width: 1.5; stroke-linecap: round; }
+  .scene .wake { fill: var(--nys-shanty-foam-color); opacity: 0.55; }
+
+  /* Birds — tiny V shapes */
+  .scene .bird { fill: none; stroke: var(--nys-shanty-sea-deep); stroke-width: 1.2; stroke-linecap: round; opacity: 0.6; }
+
+  /* ── Lyrics panel ────────────────────────────────────────────────── */
+  .lyrics {
+    padding: 24px 28px 18px;
+    background: linear-gradient(180deg, var(--nys-color-theme-weaker, #eff6fb) 0%, var(--nys-color-surface, #fff) 100%);
+    border-top: 1px solid var(--nys-color-theme-weak, #cddde9);
+    text-align: center;
+    min-height: 130px;
+    position: relative;
+  }
+  .lyrics .role {
+    font-family: var(--nys-font-display, "IM Fell DW Pica", Georgia, serif);
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--nys-color-theme, #154973);
+    margin-bottom: 6px;
+    transition: opacity 0.3s;
+  }
+  .lyrics .line {
+    font-family: var(--nys-font-display, "IM Fell DW Pica", Georgia, serif);
+    font-size: clamp(20px, 3.4vw, 30px);
+    line-height: 1.25;
+    color: var(--nys-color-ink, #1b1b1b);
+    transition: opacity 0.3s;
+    min-height: 1.25em;
+  }
+  .lyrics .line.crew {
+    color: var(--nys-color-theme-strong, #0e324f);
+    font-weight: 600;
+  }
+  .lyrics .line .word {
+    display: inline-block;
+    transition: color 0.12s, transform 0.12s;
+    transform-origin: bottom center;
+  }
+  .lyrics .line .word.active {
+    color: var(--nys-color-focus, #004dd1);
+    transform: translateY(-3px) scale(1.04);
+  }
+  .lyrics .verse-marker {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    font-family: var(--nys-font-display, "IM Fell DW Pica", Georgia, serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--nys-color-text-weaker, #797c7f);
+  }
+  .lyrics .title-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    background: linear-gradient(180deg, var(--nys-color-theme-weaker) 0%, #fff 100%);
+    transition: opacity 0.4s ease;
+  }
+  .lyrics .title-card h2 {
+    font-family: var(--nys-font-display);
+    font-weight: 400;
+    font-size: clamp(22px, 3.6vw, 30px);
+    margin: 0 0 4px;
+    color: var(--nys-color-theme-strong);
+  }
+  .lyrics .title-card p {
+    margin: 0;
+    font-style: italic;
+    color: var(--nys-color-text-weak);
+    font-family: var(--nys-font-display);
+    font-size: 15px;
+  }
+  .lyrics .title-card.hidden { opacity: 0; pointer-events: none; }
+
+  /* ── Controls bar ────────────────────────────────────────────────── */
+  .controls {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--nys-color-surface, #fff);
+    border-top: 1px solid var(--nys-color-theme-weak, #cddde9);
+  }
+
+  /* Heave button — big, satisfying */
+  .heave-btn {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    font-family: var(--nys-font-display, "IM Fell DW Pica", Georgia, serif);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--nys-color-text-reverse, #fff);
+    background: linear-gradient(180deg, #b52c2c 0%, #932424 100%);
+    padding: 14px 26px;
+    border-radius: var(--nys-radius-md, 8px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.25),
+      0 4px 0 #721c1c,
+      0 6px 12px rgba(0,0,0,0.18);
+    transition: transform 0.06s, box-shadow 0.06s, filter 0.18s;
+    position: relative;
+    min-width: 130px;
+  }
+  .heave-btn:hover { filter: brightness(1.05); }
+  .heave-btn:active, .heave-btn.pressed {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.18),
+      0 0 0 #721c1c,
+      0 1px 3px rgba(0,0,0,0.25);
+  }
+  .heave-btn.on-beat { animation: heave-good 0.4s ease; }
+  .heave-btn.off-beat { animation: heave-bad 0.4s ease; }
+  .heave-btn:focus-visible {
+    outline: 3px solid var(--nys-color-focus, #004dd1);
+    outline-offset: 3px;
+  }
+  /* Pulsing beat ring */
+  .heave-btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: calc(var(--nys-radius-md, 8px) + 8px);
+    border: 2px solid var(--nys-color-accent, #face00);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.08s, transform 0.4s;
+  }
+  .heave-btn.beat::after {
+    opacity: 1;
+    transform: scale(1.1);
+    transition: opacity 0.08s, transform 0s;
+  }
+  @keyframes heave-good {
+    0%   { box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 #721c1c, 0 0 0 0 rgba(250,206,0,0.6); }
+    40%  { box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 #721c1c, 0 0 0 14px rgba(250,206,0,0); }
+    100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 #721c1c, 0 1px 3px rgba(0,0,0,0.25); }
+  }
+  @keyframes heave-bad {
+    0%, 100% { transform: translateY(4px) translateX(0); }
+    20% { transform: translateY(4px) translateX(-3px); }
+    40% { transform: translateY(4px) translateX(3px); }
+    60% { transform: translateY(4px) translateX(-2px); }
+    80% { transform: translateY(4px) translateX(2px); }
+  }
+
+  /* Vigor meter */
+  .vigor {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .vigor-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--nys-color-text-weak, #4a4d4f);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .vigor-label .score {
+    font-family: var(--nys-font-display);
+    font-style: italic;
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--nys-color-theme, #154973);
+  }
+  .vigor-bar {
+    height: 10px;
+    background: var(--nys-color-theme-weak, #cddde9);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .vigor-fill {
+    height: 100%;
+    width: 50%;
+    background: linear-gradient(90deg,
+      var(--nys-color-theme, #154973) 0%,
+      var(--nys-color-theme-mid, #457aa5) 60%,
+      var(--nys-color-accent, #face00) 100%);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .vigor-fill.peak { box-shadow: 0 0 12px var(--nys-color-accent, #face00); }
+
+  /* Transport buttons */
+  .transport {
+    display: flex;
+    gap: 6px;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--nys-color-theme-weak, #cddde9);
+    background: var(--nys-color-surface, #fff);
+    color: var(--nys-color-theme, #154973);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .icon-btn:hover { background: var(--nys-color-theme-weak, #cddde9); }
+  .icon-btn:focus-visible {
+    outline: 3px solid var(--nys-color-focus, #004dd1);
+    outline-offset: 2px;
+  }
+  .icon-btn[aria-pressed="true"] { background: var(--nys-color-theme, #154973); color: var(--nys-color-text-reverse, #fff); border-color: var(--nys-color-theme, #154973); }
+  .icon-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* Tempo slider */
+  .tempo-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--nys-color-text-weak, #4a4d4f);
+  }
+  .tempo-control label { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .tempo-control input[type="range"] {
+    width: 110px;
+    accent-color: var(--nys-color-theme, #154973);
+  }
+  .tempo-control .bpm {
+    font-family: var(--nys-font-display);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--nys-color-theme-strong, #0e324f);
+    min-width: 56px;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .controls { grid-template-columns: 1fr; gap: 12px; padding: 14px; }
+    .scene { aspect-ratio: 4 / 3; }
+    .heave-btn { width: 100%; padding: 16px; font-size: 22px; }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .ship-group { transition: transform 0.4s ease !important; }
+    .wave, .wave-deep, .cloud, .bird { animation: none !important; }
+    .heave-btn::after { display: none; }
+  }
+</style>
+
+<section class="stage" role="region" aria-label="Sea shanty player">
+  <!-- The scene -->
+  <svg class="scene" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Sky gradient (drawn as two stacked rects for older browsers) -->
+    <rect class="sky" x="0" y="0" width="700" height="150" />
+    <rect class="sky-bottom" x="0" y="100" width="700" height="80" />
+
+    <!-- Sun -->
+    <circle class="sun-halo" cx="555" cy="75" r="42" />
+    <circle class="sun" cx="555" cy="75" r="26" />
+
+    <!-- Clouds -->
+    <g class="clouds">
+      <ellipse class="cloud" cx="120" cy="55" rx="40" ry="10" />
+      <ellipse class="cloud" cx="140" cy="50" rx="26" ry="8" />
+      <ellipse class="cloud" cx="380" cy="42" rx="50" ry="11" />
+      <ellipse class="cloud" cx="410" cy="38" rx="30" ry="8" />
+    </g>
+
+    <!-- Birds -->
+    <g class="birds">
+      <path class="bird" d="M 240 70 Q 245 66 250 70 Q 255 66 260 70" />
+      <path class="bird" d="M 470 90 Q 474 87 478 90 Q 482 87 486 90" />
+      <path class="bird" d="M 320 55 Q 323 53 326 55 Q 329 53 332 55" />
+    </g>
+
+    <!-- Sea -->
+    <rect class="sea" x="0" y="170" width="700" height="130" />
+    <rect class="sea-deep" x="0" y="240" width="700" height="60" />
+
+    <!-- Far waves -->
+    <path class="wave-deep" d="M 0 185 Q 25 181 50 185 T 100 185 T 150 185 T 200 185 T 250 185 T 300 185 T 350 185 T 400 185 T 450 185 T 500 185 T 550 185 T 600 185 T 650 185 T 700 185" />
+    <path class="wave-deep" d="M 0 200 Q 30 196 60 200 T 120 200 T 180 200 T 240 200 T 300 200 T 360 200 T 420 200 T 480 200 T 540 200 T 600 200 T 660 200 T 720 200" />
+
+    <!-- Ship -->
+    ${SHIP_SVG}
+
+    <!-- Near waves (in front of ship) -->
+    <path class="wave" d="M 0 215 Q 35 211 70 215 T 140 215 T 210 215 T 280 215 T 350 215 T 420 215 T 490 215 T 560 215 T 630 215 T 700 215" />
+    <path class="wave" d="M 0 235 Q 40 230 80 235 T 160 235 T 240 235 T 320 235 T 400 235 T 480 235 T 560 235 T 640 235 T 720 235" />
+    <path class="wave" d="M 0 258 Q 45 253 90 258 T 180 258 T 270 258 T 360 258 T 450 258 T 540 258 T 630 258 T 720 258" />
+  </svg>
+
+  <!-- Lyrics -->
+  <div class="lyrics" aria-live="polite">
+    <div class="title-card" data-title-card>
+      <h2>${this._libretto.title}</h2>
+      <p>${this._libretto.subtitle}</p>
+    </div>
+    <div class="verse-marker" data-verse-marker></div>
+    <div class="role" data-role></div>
+    <div class="line" data-line></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="transport" role="group" aria-label="Playback">
+      <button class="icon-btn" data-play-btn aria-label="Play" aria-pressed="false">
+        <svg viewBox="0 0 24 24" data-play-icon><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="icon-btn" data-restart-btn aria-label="Restart from the top">
+        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+      </button>
+    </div>
+
+    <div class="vigor" aria-label="Crew vigor meter">
+      <div class="vigor-label">
+        <span>Crew vigor</span>
+        <span class="score" data-score>0 / 0 heaves</span>
+      </div>
+      <div class="vigor-bar">
+        <div class="vigor-fill" data-vigor></div>
+      </div>
+    </div>
+
+    <button class="heave-btn" data-heave-btn type="button" aria-label="Heave the rope">
+      Heave!
+    </button>
+  </div>
+
+  <div class="tempo-control" style="padding: 6px 16px 14px; display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--nys-color-theme-weak); background: var(--nys-color-surface);">
+    <label for="tempo-${this._uid()}">Tempo</label>
+    <input id="tempo-${this._uid()}" type="range" min="60" max="160" step="2" data-tempo-input>
+    <span class="bpm" data-bpm></span>
+  </div>
+</section>
+      `;
+    }
+
+    _uid() { return (this._id ||= Math.random().toString(36).slice(2,8)); }
+
+    _bindEvents() {
+      const root = this.shadowRoot;
+      this._heaveBtn = root.querySelector("[data-heave-btn]");
+      this._playBtn  = root.querySelector("[data-play-btn]");
+      this._playIcon = root.querySelector("[data-play-icon]");
+      this._restartBtn = root.querySelector("[data-restart-btn]");
+      this._titleCard = root.querySelector("[data-title-card]");
+      this._verseMarker = root.querySelector("[data-verse-marker]");
+      this._lineEl   = root.querySelector("[data-line]");
+      this._roleEl   = root.querySelector("[data-role]");
+      this._vigorEl  = root.querySelector("[data-vigor]");
+      this._scoreEl  = root.querySelector("[data-score]");
+      this._shipGroup = root.querySelector(".ship-group");
+      this._tempoInput = root.querySelector("[data-tempo-input]");
+      this._bpmEl = root.querySelector("[data-bpm]");
+      this._birdsGroup = root.querySelector(".birds");
+      this._cloudsGroup = root.querySelector(".clouds");
+
+      this._tempoInput.value = this._tempo;
+      this._bpmEl.textContent = this._tempo + " bpm";
+      this._tempoInput.addEventListener("input", () => {
+        this._tempo = Number(this._tempoInput.value);
+        this._bpmEl.textContent = this._tempo + " bpm";
+        this.setAttribute("tempo", String(this._tempo));
+      });
+
+      this._heaveBtn.addEventListener("click", () => this.heave());
+      this._playBtn.addEventListener("click", () => {
+        if (this._isPlaying) this.pause(); else this.play();
+      });
+      this._restartBtn.addEventListener("click", () => {
+        this.stop();
+        setTimeout(() => this.play(), 60);
+      });
+
+      // Spacebar heaves
+      this.shadowRoot.addEventListener("keydown", (e) => {
+        if (e.key === " " || e.code === "Space") {
+          e.preventDefault();
+          this.heave();
+        }
+      });
+      // Make the host focusable so spacebar works at the component level too
+      if (!this.hasAttribute("tabindex")) this.setAttribute("tabindex", "0");
+      this.addEventListener("keydown", (e) => {
+        if (e.key === " " || e.code === "Space") {
+          e.preventDefault();
+          this.heave();
+        }
+      });
+    }
+
+    _setPlayUI(playing) {
+      if (!this._playBtn) return;
+      this._playBtn.setAttribute("aria-pressed", String(playing));
+      this._playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+      if (playing) {
+        this._playIcon.innerHTML = `<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>`;
+      } else {
+        this._playIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
+      }
+      if (playing && this._titleCard) this._titleCard.classList.add("hidden");
+      if (!playing && this._titleCard && this._beatIdx === 0 && this._verseIdx === 0 && this._coupletIdx === 0) {
+        this._titleCard.classList.remove("hidden");
+      }
+    }
+
+    _applyTheme() {
+      const seas = {
+        state:           { sea:"#2d617e", deep:"#0e324f" },
+        business:        { sea:"#387b82", deep:"#05393f" },
+        health:          { sea:"#5b4573", deep:"#2c1a3e" },
+        environment:     { sea:"#415a48", deep:"#172a1c" },
+        transportation:  { sea:"#2c6c93", deep:"#093a5c" },
+      };
+      const s = seas[this._theme] || seas.state;
+      this.style.setProperty("--nys-shanty-sea-color", s.sea);
+      this.style.setProperty("--nys-shanty-sea-deep", s.deep);
+    }
+
+    // ─── audio ─────────────────────────────────────────────────────────────
+    _ensureAudio() {
+      if (this._audioCtx) {
+        if (this._audioCtx.state === "suspended") this._audioCtx.resume();
+        return;
+      }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      this._audioCtx = new Ctx();
+      this._masterGain = this._audioCtx.createGain();
+      this._masterGain.gain.value = 0.6;
+      this._masterGain.connect(this._audioCtx.destination);
+    }
+
+    // Schedule notes a quarter-second ahead, called every ~50ms while playing.
+    _scheduleLoop() {
+      if (!this._isPlaying) return;
+      const ctx = this._audioCtx;
+      const beatDur = 60 / this._tempo;
+      const lookahead = 0.25; // sec
+
+      while (this._scheduledUntil < ctx.currentTime + lookahead) {
+        this._scheduleCurrentBeat(this._scheduledUntil);
+        this._scheduledUntil += beatDur;
+        this._advanceBeat();
+        if (!this._isPlaying) return; // we may have ended
+      }
+      this._scheduleTimer = setTimeout(() => this._scheduleLoop(), 40);
+    }
+
+    _scheduleCurrentBeat(t) {
+      const couplet = this._libretto.verses[this._verseIdx][this._coupletIdx];
+      const isLead = this._beatIdx < LINE_BEATS;
+      const localBeat = isLead ? this._beatIdx : this._beatIdx - LINE_BEATS;
+
+      // Pick a phrase. Alternate A/B for variety.
+      const phraseSet = isLead
+        ? (this._coupletIdx % 2 === 0 ? LEAD_A : LEAD_B)
+        : (this._coupletIdx % 2 === 0 ? CREW_A : CREW_B);
+
+      // Walk the phrase to find what plays on this beat
+      let runningBeat = 0;
+      for (const [note, beats] of phraseSet) {
+        if (localBeat === runningBeat) {
+          this._playNote(D_MINOR[note], beats * (60 / this._tempo), isLead, t);
+          break;
+        }
+        runningBeat += beats;
+      }
+
+      // Bass drone on beats 1 and 5 of each line
+      if (localBeat === 0 || localBeat === 4) {
+        this._playBass(D_MINOR.D3, (60 / this._tempo) * 2, t);
+      }
+      // Stomp on every beat (background rhythm), louder on 1 and 3
+      this._scheduleStomp(t, localBeat === 0 || localBeat === 4 ? 0.3 : 0.12);
+    }
+
+    _playNote(freq, dur, isLead, when) {
+      const ctx = this._audioCtx;
+      const t = when ?? ctx.currentTime;
+      const env = ctx.createGain();
+      env.connect(this._masterGain);
+
+      // Lead voice — single sawtooth + sub
+      // Crew voice — three sines stacked (root, fifth, octave below)
+      if (isLead) {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = freq;
+        const filt = ctx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.value = 1400;
+        o.connect(filt); filt.connect(env);
+        env.gain.setValueAtTime(0, t);
+        env.gain.linearRampToValueAtTime(0.18, t + 0.02);
+        env.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.start(t); o.stop(t + dur + 0.05);
+      } else {
+        // crew
+        const freqs = [freq, freq * 0.5, freq * 1.5];
+        for (const f of freqs) {
+          const o = ctx.createOscillator();
+          o.type = "sine";
+          o.frequency.value = f;
+          o.connect(env);
+          o.start(t);
+          o.stop(t + dur + 0.05);
+        }
+        env.gain.setValueAtTime(0, t);
+        env.gain.linearRampToValueAtTime(0.12, t + 0.03);
+        env.gain.setValueAtTime(0.12, t + dur * 0.75);
+        env.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      }
+    }
+
+    _playBass(freq, dur, when) {
+      const ctx = this._audioCtx;
+      const t = when ?? ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = freq;
+      o.connect(g); g.connect(this._masterGain);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.08, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.start(t);
+      o.stop(t + dur + 0.05);
+    }
+
+    _scheduleStomp(when, vol) {
+      const ctx = this._audioCtx;
+      const t = when ?? ctx.currentTime;
+      const dur = 0.12;
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2.5);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = 380;
+      const g = ctx.createGain();
+      g.gain.value = vol;
+      src.connect(filt); filt.connect(g); g.connect(this._masterGain);
+      src.start(t);
+    }
+
+    _playStomp(onBeat) {
+      // User-triggered heave stomp
+      const ctx = this._audioCtx;
+      const t = ctx.currentTime;
+      const dur = 0.18;
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = onBeat ? 600 : 220;
+      const g = ctx.createGain();
+      g.gain.value = onBeat ? 0.55 : 0.28;
+      src.connect(filt); filt.connect(g); g.connect(this._masterGain);
+      src.start(t);
+
+      // If on beat, also ring a small tone (success ping)
+      if (onBeat) {
+        const o = ctx.createOscillator();
+        const og = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.value = 880;
+        o.connect(og); og.connect(this._masterGain);
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.linearRampToValueAtTime(0.07, t + 0.01);
+        og.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        o.start(t);
+        o.stop(t + 0.2);
+      }
+    }
+
+    _startWaves() {
+      const ctx = this._audioCtx;
+      // Ambient wave: filtered pink-ish noise with slow LFO on the filter
+      const bufSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        data[i] = last * 4;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer; src.loop = true;
+      const filt = ctx.createBiquadFilter();
+      filt.type = "bandpass"; filt.frequency.value = 600; filt.Q.value = 0.7;
+      const g = ctx.createGain(); g.gain.value = 0.07;
+      src.connect(filt); filt.connect(g); g.connect(this._masterGain);
+
+      // LFO for that "shhh… whoosh" wave wash
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.18;
+      lfoGain.gain.value = 0.05;
+      lfo.connect(lfoGain); lfoGain.connect(g.gain);
+      lfo.start();
+      src.start();
+      this._wavesNode = { src, filt, g, lfo };
+    }
+
+    _stopWaves() {
+      if (!this._wavesNode) return;
+      const { src, lfo, g } = this._wavesNode;
+      const t = this._audioCtx.currentTime;
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0.0001, t + 0.5);
+      setTimeout(() => { try { src.stop(); lfo.stop(); } catch(e){} }, 600);
+      this._wavesNode = null;
+    }
+
+    // ─── beat advance + lyric update ───────────────────────────────────────
+    _advanceBeat() {
+      this._beatIdx++;
+
+      if (this._beatIdx === LINE_BEATS) {
+        // moved into crew response
+        this._updateLineUI();
+      }
+
+      if (this._beatIdx >= LINE_BEATS * 2) {
+        // couplet finished
+        this._beatIdx = 0;
+        this._coupletIdx++;
+
+        if (this._coupletIdx >= COUPLETS_PER_VERSE) {
+          this._coupletIdx = 0;
+          this._verseIdx++;
+          if (this._verseIdx >= this._libretto.verses.length) {
+            // done
+            this.pause();
+            this.dispatchEvent(new CustomEvent("nys-shanty-end", { bubbles:true, composed:true }));
+            return;
+          }
+          this.dispatchEvent(new CustomEvent("nys-shanty-verse", {
+            bubbles:true, composed:true,
+            detail: { index: this._verseIdx, total: this._libretto.verses.length }
+          }));
+        }
+        this._updateLineUI();
+      }
+    }
+
+    _updateLineUI() {
+      const verse = this._libretto.verses[this._verseIdx];
+      if (!verse) return;
+      const couplet = verse[this._coupletIdx];
+      const isLead = this._beatIdx < LINE_BEATS;
+      const text = isLead ? couplet.lead : couplet.crew;
+
+      this._roleEl.textContent = isLead ? "— The Lead —" : "— The Crew —";
+      this._lineEl.className = "line " + (isLead ? "lead" : "crew");
+      // Split into words and wrap, so we can highlight in karaoke fashion
+      this._lineEl.innerHTML = text.trim().split(/\s+/).map((w,i) =>
+        `<span class="word" data-word="${i}">${w}</span>`
+      ).join(" ");
+
+      this._verseMarker.textContent = `Verse ${this._verseIdx + 1} of ${this._libretto.verses.length}`;
+    }
+
+    // ─── visual tick (rocks the ship, highlights words, pulses heave btn) ──
+    _mountAnim() {
+      const tick = (rafTime) => {
+        const ctx = this._audioCtx;
+        if (this._isPlaying && ctx) {
+          const t = ctx.currentTime - this._t0;
+          const beatDur = 60 / this._tempo;
+          const beatPos = t / beatDur; // fractional beats from start
+
+          // Rock the ship: gentle sine, tied to beat
+          const rock = Math.sin(beatPos * Math.PI / 2) * 2.5;
+          const bob = Math.sin(beatPos * Math.PI / 2 + 0.3) * 1.5;
+          if (this._shipGroup) {
+            this._shipGroup.setAttribute("transform", `rotate(${rock} 180 195) translate(0 ${bob})`);
+          }
+
+          // Karaoke word highlight — divide line into ~LINE_BEATS slots
+          if (this._lineEl) {
+            const words = this._lineEl.querySelectorAll(".word");
+            if (words.length) {
+              const localBeat = (this._beatIdx % LINE_BEATS) + (beatPos - Math.floor(beatPos));
+              // estimate index proportional to word count
+              const idx = Math.min(words.length - 1, Math.floor((localBeat / LINE_BEATS) * words.length));
+              words.forEach((w, i) => w.classList.toggle("active", i === idx));
+            }
+          }
+
+          // Pulse the heave button on every other beat
+          const beatFrac = beatPos - Math.floor(beatPos);
+          const wholeBeat = Math.floor(beatPos);
+          const isPulseBeat = (wholeBeat % 2 === 0);
+          if (this._heaveBtn) {
+            if (isPulseBeat && beatFrac < 0.18) this._heaveBtn.classList.add("beat");
+            else this._heaveBtn.classList.remove("beat");
+          }
+        } else if (this._shipGroup) {
+          // Gentle idle rocking even when paused
+          const idle = Math.sin(rafTime / 900) * 1.2;
+          this._shipGroup.setAttribute("transform", `rotate(${idle} 180 195)`);
+        }
+
+        // Slow cloud drift (always)
+        if (this._cloudsGroup) {
+          const drift = (rafTime / 80) % 700;
+          this._cloudsGroup.setAttribute("transform", `translate(${-drift % 100} 0)`);
+        }
+
+        this._rafId = requestAnimationFrame(tick);
+      };
+      this._rafId = requestAnimationFrame(tick);
+    }
+
+    _pulseHeaveButton(good) {
+      this._heaveBtn.classList.remove("on-beat", "off-beat");
+      // Force reflow so animation restarts
+      void this._heaveBtn.offsetWidth;
+      this._heaveBtn.classList.add(good ? "on-beat" : "off-beat");
+    }
+
+    _updateVigorUI() {
+      this._vigorEl.style.width = (this._vigor * 100) + "%";
+      if (this._vigor > 0.85) this._vigorEl.classList.add("peak");
+      else this._vigorEl.classList.remove("peak");
+      this._scoreEl.textContent = `${this._goodHeaves} / ${this._heaveCount} heaves`;
+
+      // Reflect vigor in the sails — drooping when slack
+      const droop = (1 - this._vigor) * 12;
+      this.style.setProperty("--nys-shanty-sail-droop", droop + "px");
+      // (We'd add a transform on .sail in CSS for this; left as a hook.)
+    }
+  }
+
+  customElements.define("nys-shanty", NysShanty);
+})();
+</script>
+</body>
+</html>
