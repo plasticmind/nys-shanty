@@ -785,7 +785,7 @@
     <div class="vigor" aria-label="Crew vigor meter">
       <div class="vigor-label">
         <span>Crew vigor</span>
-        <span class="score" data-score>0 / 0 heaves</span>
+        <span class="score" data-score></span>
       </div>
       <div class="vigor-bar">
         <div class="vigor-fill" data-vigor></div>
@@ -1206,7 +1206,12 @@
       this._vigorEl.style.width = (this._vigor * 100) + "%";
       if (this._vigor > 0.85) this._vigorEl.classList.add("peak");
       else this._vigorEl.classList.remove("peak");
-      this._scoreEl.textContent = `${this._goodHeaves} / ${this._heaveCount} heaves`;
+      if (this._heaveCount === 0) {
+        this._scoreEl.textContent = "";
+      } else {
+        const pct = Math.round((this._goodHeaves / this._heaveCount) * 100);
+        this._scoreEl.textContent = `${pct}% on beat`;
+      }
 
       // Reflect vigor in the sails — drooping when slack
       const droop = (1 - this._vigor) * 12;
